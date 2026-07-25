@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/*
+  App chrome only. Documents carry their own user-controlled theme (see
+  lib/render/doc-css.ts) and are rendered inside an isolated frame, so nothing
+  here can leak into what the user is designing.
+*/
+
+:root {
+  --bg: #fbfaf9;
+  --surface: #ffffff;
+  --surface-2: #f5f4f2;
+  --text: #1c1917;
+  --muted: #78716c;
+  --faint: #a8a29e;
+  --border: #e7e5e4;
+  --border-strong: #d6d3d1;
+  --accent: #0f766e;
+  --accent-contrast: #ffffff;
+  --accent-soft: #f0fdfa;
+  --danger: #b91c1c;
+  --shadow: 0 1px 2px rgba(28, 25, 23, 0.05);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0c0a09;
+  --surface: #131110;
+  --surface-2: #1c1917;
+  --text: #e7e5e4;
+  --muted: #a8a29e;
+  --faint: #78716c;
+  --border: #292524;
+  --border-strong: #3f3b38;
+  --accent: #2dd4bf;
+  --accent-contrast: #042f2e;
+  --accent-soft: #10201f;
+  --danger: #f87171;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Hairline scrollbars that recede into the chrome. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 6px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---- CodeMirror ------------------------------------------------------- */
+
+.cm-editor {
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  background: var(--bg);
+  color: var(--text);
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  font-family: inherit;
+  line-height: 1.7;
+  padding: 20px 0 45vh;
+}
+.cm-content {
+  padding: 0 20px;
+  caret-color: var(--accent);
+  max-width: 100%;
+}
+.cm-gutters {
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  color: var(--faint);
+  font-size: 12px;
+}
+.cm-activeLine {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.cm-activeLineGutter {
+  background: transparent;
+  color: var(--muted);
+}
+.cm-selectionBackground,
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+.cm-cursor {
+  border-left-color: var(--accent);
+  border-left-width: 1.5px;
+}
+.cm-panels {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.cm-searchMatch {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.cm-tooltip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+}
+
+/* Markdown syntax accents, matched to the chrome rather than a code theme. */
+.cm-editor .tok-heading,
+.cm-editor .tok-heading1,
+.cm-editor .tok-heading2,
+.cm-editor .tok-heading3 {
+  color: var(--text);
+  font-weight: 600;
+}
+.cm-editor .tok-quote {
+  color: var(--muted);
+  font-style: italic;
+}
+.cm-editor .tok-link,
+.cm-editor .tok-url {
+  color: var(--accent);
+}
+.cm-editor .tok-monospace {
+  color: var(--muted);
+}
+.cm-editor .tok-emphasis {
+  font-style: italic;
+}
+.cm-editor .tok-strong {
+  font-weight: 650;
+}
+.cm-editor .tok-meta {
+  color: var(--faint);
+}
+.cm-editor .tok-list {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
