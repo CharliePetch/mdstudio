@@ -450,12 +450,18 @@ export interface FrameOptions {
   paginate: boolean;
   /** Preview scale, 1 = actual size. */
   zoom?: number;
+  /**
+   * Colour scheme: `"dark"` renders the document dark on screen, `"auto"`
+   * follows the reader's `prefers-color-scheme`. Print output is always
+   * light regardless — the dark rules live behind `@media screen`.
+   */
+  mode?: "light" | "dark" | "auto";
 }
 
 /** Assembles the complete document that the render frame loads. */
 export function buildFrameHtml(options: FrameOptions): string {
-  const { html, settings, meta, origin, preview, paginate, zoom } = options;
-  const css = buildDocumentCss(settings, { preview });
+  const { html, settings, meta, origin, preview, paginate, zoom, mode } = options;
+  const css = buildDocumentCss(settings, { preview, mode });
   const cover = buildCoverHtml(settings, meta);
   const running = buildRunningTemplates(settings, meta);
   const title = typeof meta.title === "string" ? meta.title : "Document";
@@ -463,7 +469,7 @@ export function buildFrameHtml(options: FrameOptions): string {
   const flowCss = paginate
     ? ""
     : `
-    body{background:#fff}
+    body{background:var(--mds-page-bg)}
     .mds-doc{max-width:${
       settings.page.size === "A4" ? "780px" : "800px"
     };margin:0 auto;padding:48px 32px 96px}

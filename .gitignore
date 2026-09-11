@@ -43,6 +43,9 @@ next-env.d.ts
 # generated vendor assets (staged by scripts/copy-assets.mjs on predev/prebuild)
 /public/vendor
 
+# bundled CLI (built by `npm run build:cli` / postbuild)
+/bin/mdstudio.mjs
+
 # local editor/agent config
 /.claude
 

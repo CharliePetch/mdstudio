@@ -48,6 +48,9 @@ export function exportHtml(
     origin: window.location.origin,
     preview: false,
     paginate: false,
+    // Exported HTML follows the reader's own colour scheme; printing the
+    // file still comes out light because dark rules are screen-only.
+    mode: "auto",
   });
   download(
     safeFilename(title, "html"),
