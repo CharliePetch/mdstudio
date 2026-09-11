@@ -43,7 +43,7 @@ async function getHighlighter() {
   if (!highlighterPromise) {
     highlighterPromise = import("shiki").then((shiki) =>
       shiki.createHighlighter({
-        themes: ["github-light"],
+        themes: ["github-light", "github-dark"],
         langs: ["markdown", "javascript", "typescript", "json", "bash"],
       })
     );
@@ -116,7 +116,11 @@ export async function renderMarkdown(
     // rehype-katex never throws; a bad expression renders in `errorColor`.
     .use(rehypeKatex, { errorColor: "#b91c1c" })
     .use(rehypeShikiFromHighlighter, highlighter, {
-      theme: "github-light",
+      // Dual themes: tokens carry `--shiki-dark` custom properties that the
+      // document CSS switches on under dark mode. Light stays the default
+      // inline colour, so print/PDF output is unchanged.
+      themes: { light: "github-light", dark: "github-dark" },
+      defaultColor: "light",
       fallbackLanguage: "text",
       defaultLanguage: "text",
     })

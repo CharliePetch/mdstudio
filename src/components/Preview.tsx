@@ -4,6 +4,29 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { buildFrameHtml } from "@/lib/render/doc-html";
 import type { DocMeta, DocSettings } from "@/lib/doc/types";
 
+/**
+ * Mirrors the app chrome theme (`data-theme` on <html>, set by ThemeToggle and
+ * the pre-paint script) so the rendered document follows dark mode too.
+ * Print/PDF is unaffected: the dark document rules are `@media screen` only.
+ */
+function useAppTheme(): "light" | "dark" {
+  const [mode, setMode] = useState<"light" | "dark">(() =>
+    typeof document !== "undefined" &&
+    document.documentElement.dataset.theme === "dark"
+      ? "dark"
+      : "light"
+  );
+  useEffect(() => {
+    const root = document.documentElement;
+    const read = () => setMode(root.dataset.theme === "dark" ? "dark" : "light");
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+  return mode;
+}
+
 export interface PreviewProps {
   html: string;
   settings: DocSettings;
@@ -42,6 +65,8 @@ export default function Preview({
   onScrollRatio,
   scrollTo,
 }: PreviewProps) {
+  const mode = useAppTheme();
+
   // Rebuild the frame when the document or its styling changes. Paged.js has
   // no incremental re-layout, so this is a fresh pagination pass each time —
   // debounced upstream in the workspace.
@@ -55,8 +80,9 @@ export default function Preview({
       preview: true,
       paginate: true,
       zoom,
+      mode,
     });
-  }, [html, settings, meta, zoom]);
+  }, [html, settings, meta, zoom, mode]);
 
   // Progress is tracked against the document that produced it, so a new build
   // is "paginating" again without an effect having to reset any flags.

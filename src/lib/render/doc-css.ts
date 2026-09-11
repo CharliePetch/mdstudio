@@ -43,7 +43,31 @@ function runningSpace(enabled: boolean, size: number): number {
 export interface CssOptions {
   /** Screen-only page chrome (shadow, gap). Off for print and HTML export. */
   preview?: boolean;
+  /**
+   * Colour scheme for on-screen rendering. `"dark"` forces dark, `"auto"`
+   * follows `prefers-color-scheme`. Print always stays light: the dark
+   * variables only ever apply inside `@media screen`.
+   */
+  mode?: "light" | "dark" | "auto";
 }
+
+/**
+ * Screen-only dark variant. Everything downstream (rules, tints, soft text)
+ * derives from these custom properties, so overriding them re-themes the
+ * whole document. Shiki emits `--shiki-dark` per token when the pipeline is
+ * configured with dual themes, which is what the `pre.shiki` overrides use.
+ */
+const DARK_VARS = `
+:root{
+  --mds-text:#e7e5e4;
+  --mds-page-bg:#1c1917;
+  --mds-code-bg:#292524;
+  --mds-h2:#2dd4bf;
+}
+.mds-doc pre.shiki{background-color:var(--shiki-dark-bg,#24292e)!important;color:var(--shiki-dark,#e1e4e8)!important}
+.mds-doc pre.shiki span{color:var(--shiki-dark)!important}
+.mds-mermaid svg{background:#fafaf9;border-radius:4px}
+`;
 
 export function buildDocumentCss(
   settings: DocSettings,
@@ -100,9 +124,18 @@ export function buildDocumentCss(
   --mds-accent:${accent};
   --mds-text:${type.textColor};
   --mds-page-bg:#ffffff;
-  --mds-rule:color-mix(in srgb, ${type.textColor} 16%, transparent);
-  --mds-soft:color-mix(in srgb, ${type.textColor} 62%, transparent);
+  --mds-code-bg:#f8f8f7;
+  --mds-h2:#0f766e;
+  --mds-rule:color-mix(in srgb, var(--mds-text) 16%, transparent);
+  --mds-soft:color-mix(in srgb, var(--mds-text) 62%, transparent);
   --mds-tint:color-mix(in srgb, ${accent} 7%, transparent);
+}
+${
+  options.mode === "dark"
+    ? `@media screen{${DARK_VARS}}`
+    : options.mode === "auto"
+      ? `@media screen and (prefers-color-scheme: dark){${DARK_VARS}}`
+      : ""
 }
 
 @page{
@@ -147,6 +180,8 @@ body{margin:0;background:transparent;color:var(--mds-text)}
   break-inside:avoid;
 }
 
+.mds-doc h2{color:var(--mds-h2)}
+
 .mds-doc p{margin:0 0 0.75em}
 .mds-doc a{color:var(--mds-accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb, var(--mds-accent) 35%, transparent)}
 .mds-doc strong{font-weight:600}
@@ -180,7 +215,7 @@ body{margin:0;background:transparent;color:var(--mds-text)}
   font-family:${monoStack};
   font-size:0.82em;
   line-height:1.55;
-  background:#f8f8f7;
+  background:var(--mds-code-bg);
   border:1px solid var(--mds-rule);
   border-radius:4px;
   padding:0.85em 1em;
