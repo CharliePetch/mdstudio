@@ -137,12 +137,13 @@ export function defaultSettings(): DocSettings {
     page: {
       size: "Letter",
       orientation: "portrait",
-      margin: { top: 20, right: 18, bottom: 20, left: 18 },
+      // "Narrow" preset — matches MARGIN_PRESETS in the layout panel.
+      margin: { top: 12, right: 12, bottom: 12, left: 12 },
     },
     type: {
-      preset: "editorial",
-      bodyFont: "Source Serif 4",
-      headingFont: "Inter",
+      preset: "technical",
+      bodyFont: "IBM Plex Sans",
+      headingFont: "IBM Plex Sans",
       monoFont: "IBM Plex Mono",
       baseSize: 11,
       baseLineHeight: 1.6,
