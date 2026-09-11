@@ -2,11 +2,16 @@
   "name": "mdstudio",
   "version": "0.1.0",
   "private": true,
+  "bin": {
+    "mdstudio": "bin/mdstudio.mjs"
+  },
   "scripts": {
     "predev": "node scripts/copy-assets.mjs",
     "dev": "next dev",
     "prebuild": "node scripts/copy-assets.mjs",
     "build": "next build",
+    "postbuild": "npm run build:cli",
+    "build:cli": "esbuild src/cli/index.ts --bundle --platform=node --format=esm --packages=external --alias:@=./src --outfile=bin/mdstudio.mjs --banner:js=\"#!/usr/bin/env node\" --log-level=warning && node -e \"require('fs').chmodSync('bin/mdstudio.mjs',0o755)\"",
     "start": "next start",
     "lint": "eslint",
     "assets": "node scripts/copy-assets.mjs"
@@ -59,6 +64,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.11",
     "tailwindcss": "^4",
